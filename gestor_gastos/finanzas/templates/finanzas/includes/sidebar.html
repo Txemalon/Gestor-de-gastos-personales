@@ -1,0 +1,157 @@
+<aside class="sidebar">
+    <div class="user-info">
+        {% if user_profile %}
+        <img src="{{ user_profile.profile_image_url }}" alt="Avatar" class="avatar">
+        <h3>{{ user_profile.name }}</h3>
+        <p>{{ user_profile.profession }}</p>
+        {% else %}
+        <img src="/static/images/default-avatar.svg" alt="Avatar" class="avatar">
+        <h3>Usuario Invitado</h3>
+        <p>Perfil no disponible</p>
+        {% endif %}
+    </div>
+
+    <nav class="menu">
+        <a href="{% url 'dashboard' %}" class="menu-item {% if active_page == 'dashboard' %}active{% endif %}">
+            <span class="icon_dashboard">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g clip-path="url(#clip0_202_245)">
+                        <path d="M13 21V11H21V21H13ZM3 13V3H11V13H3ZM9 11V5H5V11H9ZM3 21V15H11V21H3ZM5 19H9V17H5V19ZM15 19H19V13H15V19ZM13 3H21V9H13V3ZM15 5V7H19V5H15Z" />
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_202_245">
+                            <rect width="24" height="24" fill="white" />
+                        </clipPath>
+                    </defs>
+                </svg>
+            </span>
+            <span class="label">Dashboard</span>
+        </a>
+        <a href="{% url 'wallets' %}" class="menu-item {% if active_page == 'wallets' %}active{% endif %}">
+            <span class="icon_wallet">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g clip-path="url(#clip0_202_187)">
+                        <g clip-path="url(#clip1_202_187)">
+                            <path d="M6.55273 10.1843H10.1841" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M20.0193 11.092H17.6567C16.0368 11.092 14.7236 12.3114 14.7236 13.8156C14.7236 15.3197 16.0368 16.5391 17.6567 16.5391H20.0193C20.095 16.5391 20.1328 16.5391 20.1648 16.5372C20.6543 16.5073 21.0443 16.1452 21.0764 15.6906C21.0785 15.6609 21.0785 15.6258 21.0785 15.5556V12.0755C21.0785 12.0053 21.0785 11.9702 21.0764 11.9405C21.0443 11.4859 20.6543 11.1238 20.1648 11.0939C20.1328 11.092 20.095 11.092 20.0193 11.092Z" stroke="currentColor" stroke-width="2" />
+                            <path d="M20.139 11.0922C20.0685 9.39242 19.8409 8.35027 19.1072 7.61657C18.0436 6.55298 16.3317 6.55298 12.9081 6.55298H10.1846C6.7609 6.55298 5.04907 6.55298 3.98547 7.61657C2.92188 8.68018 2.92188 10.392 2.92188 13.8157C2.92188 17.2393 2.92188 18.9512 3.98547 20.0147C5.04907 21.0784 6.7609 21.0784 10.1846 21.0784H12.9081C16.3317 21.0784 18.0436 21.0784 19.1072 20.0147C19.8409 19.2811 20.0685 18.2389 20.139 16.5392" stroke="currentColor" stroke-width="2" />
+                            <path d="M6.55273 6.5531L9.94395 4.30451C10.8989 3.67128 12.1928 3.67128 13.1477 4.30451L16.5389 6.5531" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                            <path d="M17.439 13.8157H17.448" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_202_187">
+                            <rect width="24" height="24" fill="white" />
+                        </clipPath>
+                        <clipPath id="clip1_202_187">
+                            <rect width="21.7881" height="21.7881" fill="white" transform="translate(1.10596 1.10596)" />
+                        </clipPath>
+                    </defs>
+                </svg>
+            </span>
+            <span class="label">Wallets</span>
+        </a>
+        <a href="{% url 'transactions' %}" class="menu-item {% if active_page == 'transactions' %}active{% endif %}">
+            <span class="icon_transaction">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g clip-path="url(#clip0_202_197)">
+                        <path d="M13.01 2.92007L18.91 5.54007C20.61 6.29007 20.61 7.53007 18.91 8.28007L13.01 10.9001C12.34 11.2001 11.24 11.2001 10.57 10.9001L4.67002 8.28007C2.97002 7.53007 2.97002 6.29007 4.67002 5.54007L10.57 2.92007C11.24 2.62007 12.34 2.62007 13.01 2.92007Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M3 11C3 11.84 3.63 12.81 4.4 13.15L11.19 16.17C11.71 16.4 12.3 16.4 12.81 16.17L19.6 13.15C20.37 12.81 21 11.84 21 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M3 16C3 16.93 3.55 17.77 4.4 18.15L11.19 21.17C11.71 21.4 12.3 21.4 12.81 21.17L19.6 18.15C20.45 17.77 21 16.93 21 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_202_197">
+                            <rect width="24" height="24" fill="white" />
+                        </clipPath>
+                    </defs>
+                </svg>
+            </span>
+            <span class="label">Transacciones</span>
+        </a>
+        <a href="{% url 'categories' %}" class="menu-item {% if active_page == 'categories' %}active{% endif %}">
+            <span class="icon_category">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span class="label">Categorias</span>
+        </a>
+        <a href="{% url 'reports' %}" class="menu-item {% if active_page == 'reports' %}active{% endif %}">
+            <span class="icon_report">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g clip-path="url(#clip0_202_205)">
+                        <path d="M6.6042 19.8902C7.44457 18.9884 8.72562 19.0601 9.46351 20.044L10.4986 21.4275C11.3287 22.5241 12.6713 22.5241 13.5014 21.4275L14.5365 20.044C15.2744 19.0601 16.5554 18.9884 17.3958 19.8902C19.22 21.8375 20.7061 21.1918 20.7061 18.4657V6.91571C20.7163 2.78558 19.753 1.75049 15.879 1.75049H8.13121C4.2573 1.75049 3.29395 2.78558 3.29395 6.91571V18.4555C3.29395 21.1918 4.79022 21.8272 6.6042 19.8902Z" stroke="currentColor" stroke-width="1.77777" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M8.00391 10.9739H8.01435" stroke="currentColor" stroke-width="1.77777" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M10.876 10.9739H16.5126" stroke="currentColor" stroke-width="1.77777" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M8.00391 6.87451H8.01435" stroke="currentColor" stroke-width="1.77777" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M10.876 6.87451H16.5126" stroke="currentColor" stroke-width="1.77777" stroke-linecap="round" stroke-linejoin="round" />
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_202_205">
+                            <rect width="24" height="24" fill="white" />
+                        </clipPath>
+                    </defs>
+                </svg>
+            </span>
+            <span class="label">Reportes</span>
+        </a>
+        <a href="{% url 'investment_assets' %}" class="menu-item {% if active_page == 'investments' %}active{% endif %}">
+            <span class="icon_investment">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"/>
+                </svg>
+            </span>
+            <span class="label">Inversiones</span>
+        </a>
+        <a href="{% url 'import_excel' %}" class="menu-item {% if active_page == 'import' %}active{% endif %}">
+            <span class="icon_pdf">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14 2V8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 18V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M9 15L12 12L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span class="label">Importar</span>
+        </a>
+
+        <hr class="menu-divider">
+
+        <div class="menu-lower">
+            <a href="{% url 'settings' %}" class="menu-item {% if active_page == 'settings' %}active{% endif %}">
+                <span class="icon_setting">
+                    <svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g clip-path="url(#clip0_202_251)">
+                            <path d="M12 16C13.6569 16 15 14.6569 15 13C15 11.3431 13.6569 10 12 10C10.3431 10 9 11.3431 9 13C9 14.6569 10.3431 16 12 16Z" stroke="currentColor" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M2 13.8799V12.1199C2 11.0799 2.85 10.2199 3.9 10.2199C5.71 10.2199 6.45 8.93994 5.54 7.36994C5.02 6.46994 5.33 5.29994 6.24 4.77994L7.97 3.78994C8.76 3.31994 9.78 3.59994 10.25 4.38994L10.36 4.57994C11.26 6.14994 12.74 6.14994 13.65 4.57994L13.76 4.38994C14.23 3.59994 15.25 3.31994 16.04 3.78994L17.77 4.77994C18.68 5.29994 18.99 6.46994 18.47 7.36994C17.56 8.93994 18.3 10.2199 20.11 10.2199C21.15 10.2199 22.01 11.0699 22.01 12.1199V13.8799C22.01 14.9199 21.16 15.7799 20.11 15.7799C18.3 15.7799 17.56 17.0599 18.47 18.6299C18.99 19.5399 18.68 20.6999 17.77 21.2199L16.04 22.2099C15.25 22.6799 14.23 22.3999 13.76 21.6099L13.65 21.4199C12.75 19.8499 11.27 19.8499 10.36 21.4199L10.25 21.6099C9.78 22.3999 8.76 22.6799 7.97 22.2099L6.24 21.2199C5.33 20.6999 5.02 19.5299 5.54 18.6299C6.45 17.0599 5.71 15.7799 3.9 15.7799C2.85 15.7799 2 14.9199 2 13.8799Z" stroke="currentColor" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+                        <defs>
+                            <clipPath id="clip0_202_251">
+                                <rect width="24" height="24" fill="white" transform="translate(0 0.700684)" />
+                            </clipPath>
+                        </defs>
+                    </svg>
+                </span>
+                <span class="label">Ajustes</span>
+            </a>
+            <form method="post" action="{% url 'logout' %}" class="menu-item">
+                {% csrf_token %}
+                <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer; width: 100%; text-align: left; display: flex; align-items: center; color: inherit; font: inherit;">
+                    <span class="icon_logout">
+                        <svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clip-path="url(#clip0_202_260)">
+                                <path d="M16 17.9998L21 12.9998M21 12.9998L16 7.99982M21 12.9998H9M12 17.9998C12 18.2954 12 18.4432 11.989 18.5712C11.8748 19.9018 10.8949 20.9967 9.58503 21.2571C9.45903 21.2821 9.31202 21.2985 9.01835 21.3311L7.99694 21.4446C6.46248 21.6151 5.69521 21.7003 5.08566 21.5053C4.27293 21.2452 3.60942 20.6513 3.26118 19.8723C3 19.288 3 18.5161 3 16.9721V9.02751C3 7.48358 3 6.71162 3.26118 6.12734C3.60942 5.3483 4.27293 4.75442 5.08566 4.49435C5.69521 4.29929 6.46246 4.38454 7.99694 4.55503L9.01835 4.66852C9.31212 4.70117 9.45901 4.71749 9.58503 4.74254C10.8949 5.00297 11.8748 6.09786 11.989 7.42843C12 7.55645 12 7.70424 12 7.99982" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </g>
+                            <defs>
+                                <clipPath id="clip0_202_260">
+                                    <rect width="24" height="24" fill="white" transform="translate(0 0.700684)" />
+                                </clipPath>
+                            </defs>
+                        </svg>
+                    </span>
+                    <span style="margin-left: 10px;" class="label">Cerrar Sesion</span>
+                </button>
+            </form>
+        </div>
+    </nav>
+</aside>

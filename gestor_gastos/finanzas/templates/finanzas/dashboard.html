@@ -1,0 +1,177 @@
+{% extends 'finanzas/base_app.html' %}
+{% load static %}
+
+{% block title %}Gestor de Gastos{% endblock %}
+
+{% block content %}
+    <div class="header-container">
+        <h1 class="title_header">Dashboard</h1>
+        <div class="actions">
+            <button class="new_income" onclick="toggleIncomeModal()"><svg width="35" height="35" viewBox="0 0 35 35" fill="none"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M29.5312 16.5375V18.5938L17.5 30.625L5.46875 18.5938V16.5375H13.125V4.375H21.875V16.5375H29.5312Z"
+                        fill="#2D9964" />
+                </svg>
+                New Income</button>
+            <button class="new_spent" onclick="toggleSpentModal()"><svg width="35" height="35" viewBox="0 0 35 35" fill="none"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M29.5312 18.4625H21.875V30.625H13.125V18.4625H5.46875V16.4062L17.5 4.375L29.5312 16.4062V18.4625Z"
+                        fill="#CD4945" />
+                </svg>
+                New Spent</button>
+            <button class="add_transfer" onclick="toggleTransferModal()"><svg width="35" height="35" viewBox="0 0 35 35" fill="none"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M24.2046 12.5781H5.46865V9.29688H24.2046L21.0546 6.14687L23.3733 3.82812L30.4827 10.9375L23.3733 18.0469L21.0546 15.7281L24.2046 12.5781ZM13.9452 19.2719L11.6265 16.9531L4.51709 24.0625L11.6265 31.1719L13.9452 28.8531L10.7952 25.7031H29.5312V22.4219H10.7952L13.9452 19.2719Z"
+                        fill="#2E7CD1" />
+                </svg>
+                Add Transfer</button>
+        </div>
+    </div>
+    <div class="dashboard-wrapper">
+        <div class="dashboard-grid">
+            <div class="card total-capital">
+                <p>Total Capital</p>
+                <h2>{{ total_capital|floatformat:2 }} &euro;</h2>
+                <svg width="250" height="101" viewBox="0 0 283 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M14.3203 55.0743C8.15156 54.0869 2.20312 58.7771 0 61.2457V146H282V2C278.475 12.2034 267.312 20.5143 262.172 23.3943C261.254 20.9257 257.986 17.0583 252.258 21.3371C246.53 25.616 230.777 30.2514 223.617 32.0343C221.598 27.7829 216.237 20.5143 210.949 25.4514C204.34 31.6229 192.223 36.56 190.57 34.0914C188.918 31.6228 183.41 23.3943 176.25 28.3314C169.09 33.2686 159.727 38.6171 153.117 38.6171C146.508 38.6171 142.652 32.8571 139.348 29.5657C136.043 26.2743 133.289 32.8571 130.535 35.3257C127.781 37.7943 126.68 38.6171 124.477 36.56C122.273 34.5029 121.723 34.9143 119.52 36.56C117.316 38.2057 112.91 41.9086 103.547 46.8457C94.1836 51.7829 93.082 41.9086 88.125 38.6171C83.168 35.3257 74.3555 41.0857 67.1953 45.2C60.0352 49.3143 58.9336 48.9029 53.9766 49.7257C49.0195 50.5486 46.2656 46.0229 42.4102 45.2C38.5547 44.3771 35.25 49.3143 30.8438 55.0743C26.4375 60.8343 22.0312 56.3086 14.3203 55.0743Z" fill="url(#paint0_linear_202_758)" />
+                    <path d="M2 60.8343C4.20553 58.3657 8.50632 54.0869 14.6818 55.0743C22.4012 56.3086 26.8123 60.8343 31.2233 55.0743C35.6344 49.3143 38.9427 44.3771 42.8024 45.2C46.6621 46.0229 49.419 50.5486 54.3814 49.7257C59.3439 48.9029 60.4466 49.3143 67.6146 45.2C74.7826 41.0857 83.6047 35.3257 88.5672 38.6171C93.5296 41.9086 94.6324 51.7829 104.006 46.8457C113.379 41.9086 117.791 38.2057 119.996 36.56C122.202 34.9143 122.753 34.5029 124.958 36.56C127.164 38.6171 128.267 37.7943 131.024 35.3257C133.781 32.8571 136.538 26.2743 139.846 29.5657C143.154 32.8571 147.014 38.6171 153.63 38.6171C160.247 38.6171 169.621 33.2686 176.789 28.3314C183.957 23.3943 189.47 31.6228 191.124 34.0914C192.779 36.56 204.909 31.6229 211.526 25.4514C216.819 20.5143 222.186 27.7829 224.208 32.0343C231.375 30.2514 247.145 25.616 252.879 21.3371C258.614 17.0583 261.885 20.9257 262.804 23.3943C267.951 20.5143 278.243 12.6971 281 2" stroke="#EDF2F7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                    <defs>
+                        <linearGradient id="paint0_linear_202_758" x1="141" y1="4.05714" x2="141" y2="91.6914" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#E9E3FF" />
+                            <stop offset="1" stop-color="#E9E3FF" stop-opacity="0" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            {% for item in account_data %}
+            <div class="card all-accounts">
+                <h3>{{ item.account.name }}</h3>
+                <h2>{{ item.account.balance|floatformat:2 }} &euro;</h2>
+                <div class="details">
+                    <p>
+                        <svg width="30" height="31" viewBox="0 0 30 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect y="0.442627" width="29.7213" height="29.7213" rx="4.75541" fill="#CBFFDE" />
+                            <path d="M11.1118 18.2487L17.8058 11.5547M17.8058 11.5547H11.7812M17.8058 11.5547V17.5793" stroke="#3FDB77" stroke-width="1.3388" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <div class="details-income">
+                            <div>{{ item.income|floatformat:2 }}&euro;</div>
+                            <span>Income</span>
+                        </div>
+                    </p>
+                    <p>
+                        <svg width="31" height="31" viewBox="0 0 31 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="0.885254" y="0.442627" width="29.7213" height="29.7213" rx="4.75541" fill="#FFEBF5" />
+                            <path d="M11.9976 11.5545L18.6915 18.2485M18.6915 18.2485H12.667M18.6915 18.2485V12.2239" stroke="#FF379C" stroke-width="1.3388" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <div class="details-income">
+                            <div>{{ item.expense|floatformat:2 }}&euro;</div>
+                            <span>Expenses</span>
+                        </div>
+                    </p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- POPUP NUEVO INGRESO -->
+    <div id="incomeModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-button" onclick="toggleIncomeModal()">&times;</span>
+            <h2>Nuevo Ingreso</h2>
+            <form method="POST" action="{% url 'new_transaction' %}">
+                {% csrf_token %}
+                <input type="hidden" name="type" value="income">
+                <label for="amount">Cuenta</label>
+                <select name="account_origen" required>
+                {% for acc in account_data %}
+                    <option value="{{ acc.account.id }}">{{ acc.account.name }}</option>
+                {% endfor %}
+                </select>
+                <label for="amount">Cantidad (&euro;)</label>
+                <input type="number" id="amount" name="amount" step="0.01" required>
+                <label for="date">Fecha</label>
+                <input type="date" id="date" name="transaction_date" required>
+                <label for="category">Categoria</label>
+                <select id="category" name="category" required>
+                    {% for cat in income_categories %}
+                        <option value="{{ cat.id }}">{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+                <label for="description">Descripcion</label>
+                <input type="text" id="description" name="description">
+                <button type="submit" class="submit-button">Guardar Ingreso</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- POPUP NUEVO GASTO -->
+    <div id="spentModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-button" onclick="toggleSpentModal()">&times;</span>
+            <h2>Nuevo Gasto</h2>
+            <form method="POST" action="{% url 'new_transaction' %}">
+                {% csrf_token %}
+                <input type="hidden" name="type" value="expense">
+                <label for="amount">Cuenta</label>
+                <select name="account_origen" required>
+                {% for acc in account_data %}
+                    <option value="{{ acc.account.id }}">{{ acc.account.name }}</option>
+                {% endfor %}
+                </select>
+                <label for="amount">Cantidad (&euro;)</label>
+                <input type="number" id="amount" name="amount" step="0.01" required>
+                <label for="date">Fecha</label>
+                <input type="date" id="date" name="transaction_date" required>
+                <label for="category">Categoria</label>
+                <select id="category" name="category" required>
+                    {% for cat in expense_categories %}
+                        <option value="{{ cat.id }}">{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+                <label for="description">Descripcion</label>
+                <input type="text" id="description" name="description">
+                <button type="submit" class="submit-button create-spent-button">Guardar Gasto</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- POPUP NUEVA TRANSFERENCIA -->
+    <div id="transferModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-button" onclick="toggleTransferModal()">&times;</span>
+            <h2>Nueva Transferencia</h2>
+            <form method="POST" action="{% url 'new_transaction' %}">
+                {% csrf_token %}
+                <input type="hidden" name="type" value="transfer">
+                <label for="amount">Cuenta Origen</label>
+                <select name="account_origen" required>
+                {% for acc in account_data %}
+                    <option value="{{ acc.account.id }}">{{ acc.account.name }}</option>
+                {% endfor %}
+                </select>
+                <label for="amount">Cuenta Destino</label>
+                <select name="account_destino" required>
+                {% for acc in account_data %}
+                    <option value="{{ acc.account.id }}">{{ acc.account.name }}</option>
+                {% endfor %}
+                </select>
+                <label for="amount">Cantidad (&euro;)</label>
+                <input type="number" id="amount" name="amount" step="0.01" required>
+                <label for="date">Fecha</label>
+                <input type="date" id="date" name="transaction_date" required>
+                <label for="description">Descripcion</label>
+                <input type="text" id="description" name="description">
+                <button type="submit" class="submit-button create-transfer-button">Guardar Transferencia</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'finanzas/js/dashboard.js' %}"></script>
+{% endblock %}

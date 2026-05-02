@@ -1,0 +1,197 @@
+{% extends 'finanzas/base_app.html' %}
+{% load static %}
+
+{% block title %}Categorias - Gestor de Gastos{% endblock %}
+
+{% block content %}
+    <div class="header-container">
+        <h1 class="title_header">Categorias</h1>
+        <div class="actions">
+            <button class="new_income" onclick="toggleNewCategoryModal()">Agregar Categoria</button>
+        </div>
+    </div>
+
+    <div class="categories-wrapper">
+        <div class="categories-section">
+            <h2>Categorias de Cuenta</h2>
+            <div class="categories-grid">
+                {% for category in account_categories %}
+                <div class="category-card">
+                    <div class="category-header">
+                        <h3>{{ category.name }}</h3>
+                        <div class="category-actions">
+                            <button class="edit-btn" onclick="openEditCategoryModal({{ category.id }}, '{{ category.name }}', '{{ category.type }}')" title="Editar">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M11 4H4C3.46957 4 2.96086 4.21071 2.58579 4.58579C2.21071 4.96086 2 5.46957 2 6V20C2 20.5304 2.21071 21.0391 2.58579 21.4142C2.96086 21.7893 3.46957 22 4 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M18.5 2.50023C18.8978 2.1024 19.4374 1.87891 20 1.87891C20.5626 1.87891 21.1022 2.1024 21.5 2.50023C21.8978 2.89805 22.1213 3.43762 22.1213 4.00023C22.1213 4.56284 21.8978 5.1024 21.5 5.50023L12 15.0002L8 16.0002L9 12.0002L18.5 2.50023Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                            <button class="delete-btn" onclick="confirmDeleteCategory({{ category.id }}, '{{ category.name }}')" title="Eliminar">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 6H5H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M8 6V4C8 3.46957 8.21071 2.96086 8.58579 2.58579C8.96086 2.21071 9.46957 2 10 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4V6M19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6H19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M10 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M14 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="category-type">Tipo: {{ category.type }}</p>
+                    <p class="category-usage">{{ category.accounts.count }} wallet(s) usando esta categoria</p>
+                </div>
+                {% empty %}
+                <p class="no-categories">No hay categorias de cuenta creadas.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="categories-section">
+            <h2 class="income-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="color: #10b981; margin-right: 8px;">
+                    <path d="M12 2L15.09 8.26L22 9L17 14L18.18 21L12 17.77L5.82 21L7 14L2 9L8.91 8.26L12 2Z" fill="currentColor"/>
+                </svg>
+                Categorias de Ingresos
+            </h2>
+            <div class="categories-grid">
+                {% for category in income_categories %}
+                <div class="category-card income-card">
+                    <div class="category-header">
+                        <h3>{{ category.name }}</h3>
+                        <div class="category-actions">
+                            <button class="edit-btn" onclick="openEditCategoryModal({{ category.id }}, '{{ category.name }}', '{{ category.type }}')" title="Editar">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M11 4H4C3.46957 4 2.96086 4.21071 2.58579 4.58579C2.21071 4.96086 2 5.46957 2 6V20C2 20.5304 2.21071 21.0391 2.58579 21.4142C2.96086 21.7893 3.46957 22 4 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M18.5 2.50023C18.8978 2.1024 19.4374 1.87891 20 1.87891C20.5626 1.87891 21.1022 2.1024 21.5 2.50023C21.8978 2.89805 22.1213 3.43762 22.1213 4.00023C22.1213 4.56284 21.8978 5.1024 21.5 5.50023L12 15.0002L8 16.0002L9 12.0002L18.5 2.50023Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                            <button class="delete-btn" onclick="confirmDeleteCategory({{ category.id }}, '{{ category.name }}')" title="Eliminar">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 6H5H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M8 6V4C8 3.46957 8.21071 2.96086 8.58579 2.58579C8.96086 2.21071 9.46957 2 10 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4V6M19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6H19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M10 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M14 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="category-type-badge income-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7 14L12 9L17 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Ingreso
+                    </div>
+                    <p class="category-usage">{{ category.transactions.count }} transaccion(es) usando esta categoria</p>
+                </div>
+                {% empty %}
+                <p class="no-categories">No hay categorias de ingresos creadas.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="categories-section">
+            <h2 class="expense-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="color: #ef4444; margin-right: 8px;">
+                    <path d="M12 2L15.09 8.26L22 9L17 14L18.18 21L12 17.77L5.82 21L7 14L2 9L8.91 8.26L12 2Z" fill="currentColor"/>
+                </svg>
+                Categorias de Gastos
+            </h2>
+            <div class="categories-grid">
+                {% for category in expense_categories %}
+                <div class="category-card expense-card">
+                    <div class="category-header">
+                        <h3>{{ category.name }}</h3>
+                        <div class="category-actions">
+                            <button class="edit-btn" onclick="openEditCategoryModal({{ category.id }}, '{{ category.name }}', '{{ category.type }}')" title="Editar">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M11 4H4C3.46957 4 2.96086 4.21071 2.58579 4.58579C2.21071 4.96086 2 5.46957 2 6V20C2 20.5304 2.21071 21.0391 2.58579 21.4142C2.96086 21.7893 3.46957 22 4 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M18.5 2.50023C18.8978 2.1024 19.4374 1.87891 20 1.87891C20.5626 1.87891 21.1022 2.1024 21.5 2.50023C21.8978 2.89805 22.1213 3.43762 22.1213 4.00023C22.1213 4.56284 21.8978 5.1024 21.5 5.50023L12 15.0002L8 16.0002L9 12.0002L18.5 2.50023Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                            <button class="delete-btn" onclick="confirmDeleteCategory({{ category.id }}, '{{ category.name }}')" title="Eliminar">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 6H5H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M8 6V4C8 3.46957 8.21071 2.96086 8.58579 2.58579C8.96086 2.21071 9.46957 2 10 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4V6M19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6H19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M10 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M14 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="category-type-badge expense-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M17 10L12 15L7 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Gasto
+                    </div>
+                    <p class="category-usage">{{ category.transactions.count }} transaccion(es) usando esta categoria</p>
+                </div>
+                {% empty %}
+                <p class="no-categories">No hay categorias de gastos creadas.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP NUEVA CATEGORIA -->
+    <div id="newCategoryModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-button" onclick="toggleNewCategoryModal()">&times;</span>
+            <h2>Nueva Categoria</h2>
+            <form method="POST" action="{% url 'add_category' %}">
+                {% csrf_token %}
+                <label for="category_name">Nombre</label>
+                <input type="text" id="category_name" name="category_name" required>
+                <label for="category_type">Tipo</label>
+                <select id="category_type" name="category_type" required>
+                    <option value="account">Cuenta/Wallet</option>
+                    <option value="income">Ingreso</option>
+                    <option value="expense">Gasto</option>
+                </select>
+                <button type="submit" class="submit-button create-transfer-button">Crear Categoria</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- POPUP EDITAR CATEGORIA -->
+    <div id="editCategoryModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeEditCategoryModal()">&times;</span>
+            <h2>Editar Categoria</h2>
+            <form method="POST" action="{% url 'edit_category' %}">
+                {% csrf_token %}
+                <input type="hidden" id="edit_category_id" name="category_id">
+                <label for="edit_category_name">Nombre</label>
+                <input type="text" id="edit_category_name" name="category_name" required>
+                <label for="edit_category_type">Tipo</label>
+                <select id="edit_category_type" name="category_type" required>
+                    <option value="account">Cuenta/Wallet</option>
+                    <option value="income">Ingreso</option>
+                    <option value="expense">Gasto</option>
+                </select>
+                <button type="submit" class="submit-button create-transfer-button">Actualizar Categoria</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- POPUP CONFIRMAR ELIMINACION -->
+    <div id="deleteCategoryConfirmModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeDeleteCategoryModal()">&times;</span>
+            <h2>Confirmar Eliminacion</h2>
+            <p>Estas seguro de que deseas eliminar la categoria <strong id="delete_category_name"></strong>?</p>
+            <p><small>Esta accion no se puede deshacer y puede afectar a las wallets o transacciones que usen esta categoria.</small></p>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-button" onclick="closeDeleteCategoryModal()">Cancelar</button>
+                <form method="POST" action="{% url 'delete_category' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" id="delete_category_id" name="category_id">
+                    <button type="submit" class="delete-button">Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'finanzas/js/categories.js' %}"></script>
+{% endblock %}

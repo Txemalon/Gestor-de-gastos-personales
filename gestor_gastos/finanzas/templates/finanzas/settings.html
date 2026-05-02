@@ -1,0 +1,405 @@
+{% extends 'finanzas/base_app.html' %}
+{% load static %}
+
+{% block title %}Configuración - Gestor de Gastos{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .profile-section {
+            display: flex;
+            gap: var(--space-8);
+            align-items: flex-start;
+        }
+        .profile-image-container {
+            position: relative;
+            flex-shrink: 0;
+        }
+        .profile-image {
+            width: 100px;
+            height: 100px;
+            border-radius: var(--radius-full);
+            object-fit: cover;
+            border: 3px solid var(--color-primary-200);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
+        }
+        .image-upload-overlay {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+        .profile-image-container:hover .image-upload-overlay {
+            opacity: 1;
+        }
+        .btn-image-upload {
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            padding: var(--space-2);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            box-shadow: var(--shadow-md);
+            transition: transform var(--transition-fast);
+        }
+        .btn-image-upload:hover {
+            transform: scale(1.1);
+        }
+        .profile-fields { flex: 1; }
+        .field-group {
+            margin-bottom: var(--space-5);
+        }
+        .field-group label {
+            display: block;
+            color: var(--text-primary);
+            font-weight: 500;
+            margin-bottom: var(--space-2);
+            font-size: 0.875rem;
+        }
+        .form-input {
+            width: 100%;
+            padding: var(--space-3) var(--space-4);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-family: var(--font-family);
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+            box-sizing: border-box;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-50);
+        }
+        .profile-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-3);
+        }
+        .modal-header {
+            padding: var(--space-5) var(--space-6);
+            border-bottom: 1px solid var(--border-color-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h3 {
+            margin: 0;
+            color: var(--text-primary);
+            font-size: 1.125rem;
+        }
+        .modal-body {
+            padding: var(--space-6);
+        }
+        .modal-body p {
+            color: var(--text-primary);
+            margin-bottom: var(--space-4);
+            font-size: 0.875rem;
+        }
+        .modal-body ul {
+            color: var(--text-secondary);
+            margin-left: var(--space-4);
+            font-size: 0.875rem;
+        }
+        .modal-body ul li {
+            margin-bottom: var(--space-2);
+        }
+        .modal-footer {
+            padding: var(--space-5) var(--space-6);
+            border-top: 1px solid var(--border-color-light);
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-3);
+        }
+        @media (max-width: 768px) {
+            .profile-section {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .profile-fields { width: 100%; }
+            .profile-actions { justify-content: center; }
+            .setting-item { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+            <header class="header">
+                <h1>Configuración</h1>
+                <div class="header-actions">
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="settings-container">
+                    <!-- Sección de Perfil de Usuario -->
+                    <div class="settings-section">
+                        <h2>Perfil de Usuario</h2>
+                        <div class="settings-card">
+                            {% if user_profile %}
+                            <form id="profileForm" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <div class="profile-section">
+                                    <div class="profile-image-container">
+                                        <img id="profileImage" src="{{ user_profile.profile_image_url }}" alt="Imagen de perfil" class="profile-image">
+                                        <div class="image-upload-overlay">
+                                            <input type="file" id="profileImageInput" name="profile_image" accept="image/*" style="display: none;">
+                                            <button type="button" class="btn-image-upload" onclick="document.getElementById('profileImageInput').click()">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M23 19C23 20.1046 22.1046 21 21 21H3C1.89543 21 1 20.1046 1 19V8C1 6.89543 1.89543 6 3 6H7L9 4H15L17 6H21C22.1046 6 23 6.89543 23 8V19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <circle cx="12" cy="13" r="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                Cambiar foto
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="profile-fields">
+                                        <div class="field-group">
+                                            <label for="name">Nombre:</label>
+                                            <input type="text" id="name" name="name" value="{{ user_profile.name }}" class="form-input">
+                                        </div>
+                                        <div class="field-group">
+                                            <label for="profession">Profesión:</label>
+                                            <input type="text" id="profession" name="profession" value="{{ user_profile.profession }}" class="form-input">
+                                        </div>
+                                        <div class="profile-actions">
+                                            <button type="submit" class="btn-primary">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H16L21 8V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <polyline points="17,21 17,13 7,13 7,21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <polyline points="7,3 7,8 15,8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                Guardar cambios
+                                            </button>
+                                            <a href="{% url 'logout' %}" class="btn-secondary" style="margin-left: 1rem; padding: 0.75rem 1.5rem; background: transparent; color: var(--color-danger); text-decoration: none; border: 2px solid var(--color-danger); border-radius: 12px; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem;">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <polyline points="16,17 21,12 16,7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                Cerrar Sesión
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                            {% else %}
+                            <div class="profile-section">
+                                <div class="auth-message">
+                                    <h3>Inicia sesión para personalizar tu perfil</h3>
+                                    <p>Para acceder a la configuración del perfil, necesitas iniciar sesión en tu cuenta.</p>
+                                    <div class="profile-preview">
+                                        <img src="/static/images/default-avatar.svg" alt="Avatar por defecto" class="profile-image">
+                                        <div class="profile-info">
+                                            <h4>Usuario Invitado</h4>
+                                            <p>Perfil no disponible</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="auth-buttons" style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                                        <a href="{% url 'login' %}" class="btn-primary" style="padding: 0.75rem 1.5rem; background: var(--primary-color); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; transition: background-color 0.3s;">Iniciar Sesión</a>
+                                        <a href="{% url 'register' %}" class="btn-secondary" style="padding: 0.75rem 1.5rem; background: transparent; color: var(--primary-color); text-decoration: none; border: 2px solid var(--primary-color); border-radius: 8px; font-weight: 500; transition: all 0.3s;">Registrarse</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h2>Gestión de Datos</h2>
+                        <div class="settings-card">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h3>Eliminar todas las transacciones</h3>
+                                    <p>Esta acción eliminará todas las transacciones (ingresos, gastos y transferencias) y reseteará el balance de todas las wallets a 0,00€. Esta acción no se puede deshacer.</p>
+                                </div>
+                                <button class="btn-danger" onclick="confirmClearTransactions()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M3 6H5H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M8 6V4C8 3.46957 8.21071 2.96086 8.58579 2.58579C8.96086 2.21071 9.46957 2 10 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4V6M19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6H19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M10 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M14 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    Limpiar todas las transacciones
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+{% endblock %}
+
+{% block modals %}
+    <!-- Modal de confirmación -->
+    <div id="confirmModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirmar eliminación</h3>
+                <span class="close" onclick="closeConfirmModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que quieres eliminar todas las transacciones?</p>
+                <p><strong>Esta acción no se puede deshacer y:</strong></p>
+                <ul>
+                    <li>Eliminará todos los ingresos</li>
+                    <li>Eliminará todos los gastos</li>
+                    <li>Eliminará todas las transferencias</li>
+                    <li>Reseteará el balance de todas las wallets a 0,00€</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeConfirmModal()">Cancelar</button>
+                <button class="btn-danger" onclick="clearAllTransactions()">Sí, eliminar todo</button>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+        }
+
+        function confirmClearTransactions() {
+            document.getElementById('confirmModal').style.display = 'block';
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').style.display = 'none';
+        }
+
+        function clearAllTransactions() {
+            fetch('{% url "clear_all_transactions" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Todas las transacciones han sido eliminadas correctamente.');
+                    closeConfirmModal();
+                    // Opcional: redirigir al dashboard
+                    window.location.href = '{% url "dashboard" %}';
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ocurrió un error al eliminar las transacciones.');
+            });
+        }
+
+        {% if user_profile %}
+        // Funciones para el perfil de usuario
+        document.getElementById('profileImageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profileImage').src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+
+            fetch('{% url "update_profile" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Perfil actualizado correctamente.');
+                    // Actualizar la imagen en la sidebar si existe
+                    const sidebarImage = document.querySelector('.user-info img');
+                    if (sidebarImage && data.profile_image_url) {
+                        sidebarImage.src = data.profile_image_url;
+                    }
+                    // Actualizar el nombre en la sidebar si existe
+                    const sidebarName = document.querySelector('.user-info h3');
+                    if (sidebarName) {
+                        sidebarName.textContent = data.name;
+                    }
+                    // Actualizar la profesión en la sidebar si existe
+                    const sidebarProfession = document.querySelector('.user-info p');
+                    if (sidebarProfession) {
+                        sidebarProfession.textContent = data.profession;
+                    }
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ocurrió un error al actualizar el perfil.');
+            });
+        });
+
+        // Validación de archivos de imagen
+        document.getElementById('profileImageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Validar tipo de archivo
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Por favor, selecciona un archivo de imagen válido (JPEG, PNG, GIF).');
+                    this.value = '';
+                    return;
+                }
+
+                // Validar tamaño (máximo 5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('La imagen es demasiado grande. Por favor, selecciona una imagen menor a 5MB.');
+                    this.value = '';
+                    return;
+                }
+
+                // Previsualizar imagen
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profileImage').src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        {% endif %}
+
+        {% if user_profile %}
+        // Función para resetear la imagen de perfil
+        function resetProfileImage() {
+            document.getElementById('profileImage').src = '{{ user_profile.profile_image_url }}';
+            document.getElementById('profileImageInput').value = '';
+        }
+        {% endif %}
+
+        // Cerrar modal al hacer clic fuera de él
+        window.onclick = function(event) {
+            const modal = document.getElementById('confirmModal');
+            if (event.target == modal) {
+                closeConfirmModal();
+            }
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends 'finanzas/base_app.html' %}
+{% load static %}
+{% load dict_extras %}
+
+{% block title %}Rendimiento de {{ account.name }} - Gestor de Gastos{% endblock %}
+
+{% block extra_head %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+    <div class="perf-header">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            {% if account.logo %}
+                <img src="{{ account.logo.url }}" alt="{{ account.name }}" style="width: 50px; height: 50px; border-radius: 10px; object-fit: cover;">
+            {% else %}
+                <div style="width: 50px; height: 50px; border-radius: 10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 20px;">
+                    {{ account.name|first|upper }}
+                </div>
+            {% endif %}
+            <div>
+                <h1>Rendimiento de {{ account.name }}</h1>
+                <p>Analisis detallado del rendimiento de tu inversion</p>
+            </div>
+        </div>
+        <a href="{% url 'investment_assets' %}" class="back-btn">Volver</a>
+    </div>
+
+    {% if no_data %}
+        <div class="no-data">
+            <h3>No hay datos de rendimiento disponibles</h3>
+            <p>Agrega valores de activos para {{ account.name }} para ver su rendimiento.</p>
+            <a href="{% url 'investment_assets' %}" class="back-btn" style="margin-top: 1rem; display: inline-block;">Agregar Valores</a>
+        </div>
+    {% else %}
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="perf-stat-value">{{ current_value }}&euro;</div>
+                <div class="perf-stat-label">Valor Actual</div>
+            </div>
+            <div class="stat-card">
+                <div class="perf-stat-value {% if total_growth >= 0 %}growth-positive{% else %}growth-negative{% endif %}">
+                    {% if total_growth >= 0 %}+{% endif %}{{ total_growth|floatformat:2 }}&euro;
+                </div>
+                <div class="perf-stat-label">Ganancia/Perdida Total</div>
+            </div>
+            <div class="stat-card">
+                <div class="perf-stat-value {% if total_growth_percentage >= 0 %}growth-positive{% else %}growth-negative{% endif %}">
+                    {% if total_growth_percentage >= 0 %}+{% endif %}{{ total_growth_percentage|floatformat:2 }}%
+                </div>
+                <div class="perf-stat-label">Rentabilidad Total</div>
+            </div>
+            <div class="stat-card">
+                <div class="perf-stat-value {% if monthly_avg_growth >= 0 %}growth-positive{% else %}growth-negative{% endif %}">
+                    {% if monthly_avg_growth >= 0 %}+{% endif %}{{ monthly_avg_growth|floatformat:2 }}%
+                </div>
+                <div class="perf-stat-label">Rentabilidad Mensual Promedio</div>
+            </div>
+        </div>
+
+        <div class="charts-section">
+            <div class="chart-container">
+                <h3 class="chart-title">Evolucion del Valor</h3>
+                <canvas id="valueChart" width="400" height="200"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3 class="chart-title">Rentabilidad Acumulada</h3>
+                <canvas id="growthChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h3 class="chart-title">Historial de Valores</h3>
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Valor</th>
+                        <th>Crecimiento</th>
+                        <th>Notas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for value in asset_values %}
+                        <tr>
+                            <td>{{ value.date_recorded }}</td>
+                            <td>{{ value.value }}&euro;</td>
+                            <td class="{% if value.growth_percentage >= 0 %}growth-positive{% else %}growth-negative{% endif %}">
+                                {% if value.growth_percentage >= 0 %}+{% endif %}{{ value.growth_percentage|floatformat:2 }}%
+                                ({% if value.growth_amount >= 0 %}+{% endif %}{{ value.growth_amount }}&euro;)
+                            </td>
+                            <td>{{ value.notes|default:"-" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if not no_data %}
+<script>
+    const dates = {{ dates|safe }};
+    const values = {{ values|safe }};
+    const growthPercentages = {{ growth_percentages|safe }};
+
+    if (dates && values && dates.length > 0 && values.length > 0) {
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 2,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { color: 'rgba(0, 0, 0, 0.1)' } },
+                y: { grid: { color: 'rgba(0, 0, 0, 0.1)' } }
+            },
+            animation: { duration: 0 },
+            interaction: { intersect: false }
+        };
+
+        new Chart(document.getElementById('valueChart').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Valor',
+                    data: values,
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#667eea',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                ...commonOptions,
+                scales: {
+                    ...commonOptions.scales,
+                    y: { ...commonOptions.scales.y, beginAtZero: false, ticks: { callback: v => v + '\u20AC' } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('growthChart').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Rentabilidad (%)',
+                    data: growthPercentages,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#10b981',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                ...commonOptions,
+                scales: {
+                    ...commonOptions.scales,
+                    y: { ...commonOptions.scales.y, ticks: { callback: v => v + '%' } }
+                }
+            }
+        });
+    }
+</script>
+{% endif %}
+{% endblock %}

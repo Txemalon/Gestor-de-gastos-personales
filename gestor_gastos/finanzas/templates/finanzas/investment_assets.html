@@ -1,0 +1,138 @@
+{% extends 'finanzas/base_app.html' %}
+{% load static %}
+{% load dict_extras %}
+
+{% block title %}Activos de Inversion - Gestor de Gastos{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h1>Activos de Inversion</h1>
+        <p>Gestiona y monitorea el rendimiento de tus inversiones</p>
+    </div>
+
+    <div class="add-value-section">
+        <h3 style="margin-bottom: 1rem; color: #374151;">Agregar Nuevo Valor de Activo</h3>
+        <form id="addValueForm">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="account_id">Wallet de Inversion</label>
+                    <select class="form-control" id="account_id" name="account_id" required>
+                        <option value="">Selecciona una wallet...</option>
+                        {% for account in investment_accounts %}
+                            <option value="{{ account.id }}">{{ account.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="value">Valor Actual (&euro;)</label>
+                    <input type="number" class="form-control" id="value" name="value" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="date_recorded">Fecha</label>
+                    <input type="date" class="form-control" id="date_recorded" name="date_recorded" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="notes">Notas (opcional)</label>
+                <input type="text" class="form-control" id="notes" name="notes" placeholder="Ej: BTC: 45,000, ETH: 3,200, Portfolio diversificado...">
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar Valor</button>
+        </form>
+    </div>
+
+    {% if investment_accounts %}
+        <div class="assets-grid">
+            {% for account in investment_accounts %}
+                <div class="asset-card">
+                    <div class="asset-header">
+                        {% if account.logo %}
+                            <img src="{{ account.logo.url }}" alt="{{ account.name }}" class="asset-logo">
+                        {% else %}
+                            <div class="asset-logo" style="background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">{{ account.name|first }}</div>
+                        {% endif %}
+                        <div class="asset-name">{{ account.name }}</div>
+                    </div>
+
+                    <div class="asset-stats">
+                        {% if account.id in latest_values %}
+                            {% with latest_values|get_item:account.id as latest %}
+                                <div class="stat-row">
+                                    <span class="stat-label">Valor Actual:</span>
+                                    <span class="stat-value">{{ latest.value }}&euro;</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-label">Capital Invertido:</span>
+                                    <span class="stat-value">{{ account.invested_capital }}&euro;</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-label">Ganancia Real:</span>
+                                    <span class="stat-value {% if account.real_profit >= 0 %}growth-positive{% else %}growth-negative{% endif %}">
+                                        {% if account.real_profit >= 0 %}+{% endif %}{{ account.real_profit }}&euro;
+                                        ({% if account.profit_percentage >= 0 %}+{% endif %}{{ account.profit_percentage|floatformat:2 }}%)
+                                    </span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-label">Ultima Actualizacion:</span>
+                                    <span class="stat-value">{{ latest.date }}</span>
+                                </div>
+                            {% endwith %}
+                        {% else %}
+                            <div class="stat-row">
+                                <span class="stat-label">Estado:</span>
+                                <span class="stat-value" style="color: #f59e0b;">Sin datos registrados</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="asset-actions">
+                        <a href="{% url 'asset_performance' account.id %}" class="btn btn-primary">Ver Rendimiento</a>
+                        <button class="btn btn-secondary" onclick="fillForm({{ account.id }}, '{{ account.name }}')">Actualizar</button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-assets">
+            <h3>No hay wallets de inversion configuradas</h3>
+            <p>Crea una wallet de tipo "transaccion" para empezar a registrar tus activos de inversion.</p>
+            <a href="{% url 'add_wallet' %}" class="btn btn-primary" style="margin-top: 1rem;">Crear Wallet</a>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('date_recorded').value = new Date().toISOString().split('T')[0];
+
+    function fillForm(accountId, accountName) {
+        document.getElementById('account_id').value = accountId;
+        document.getElementById('value').focus();
+    }
+
+    document.getElementById('addValueForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        fetch('{% url "add_asset_value" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al guardar el valor');
+        });
+    });
+</script>
+{% endblock %}

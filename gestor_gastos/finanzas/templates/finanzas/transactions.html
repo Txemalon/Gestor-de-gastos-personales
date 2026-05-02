@@ -1,0 +1,303 @@
+{% extends 'finanzas/base_app.html' %}
+{% load static %}
+
+{% block title %}Transacciones - Gestor de Gastos{% endblock %}
+
+{% block content %}
+            <div class="header-container">
+                <h1>Transacciones</h1>
+                <!-- <div class="header-actions">
+                    <button class="btn-primary" onclick="openAddTransactionModal()">Agregar Transacción</button>
+                </div> -->
+            </div>
+
+            <!-- Filters Section -->
+            <div class="filters-section">
+                <form method="GET" class="filters-form">
+                    <div class="filter-group">
+                        <label for="search">Buscar:</label>
+                        <input type="text" id="search" name="search" value="{{ search_query }}" placeholder="Descripción, cantidad, cuenta o categoría...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="month">Mes:</label>
+                        <select id="month" name="month">
+                            <option value="1" {% if month_filter == 1 %}selected{% endif %}>Enero</option>
+                            <option value="2" {% if month_filter == 2 %}selected{% endif %}>Febrero</option>
+                            <option value="3" {% if month_filter == 3 %}selected{% endif %}>Marzo</option>
+                            <option value="4" {% if month_filter == 4 %}selected{% endif %}>Abril</option>
+                            <option value="5" {% if month_filter == 5 %}selected{% endif %}>Mayo</option>
+                            <option value="6" {% if month_filter == 6 %}selected{% endif %}>Junio</option>
+                            <option value="7" {% if month_filter == 7 %}selected{% endif %}>Julio</option>
+                            <option value="8" {% if month_filter == 8 %}selected{% endif %}>Agosto</option>
+                            <option value="9" {% if month_filter == 9 %}selected{% endif %}>Septiembre</option>
+                            <option value="10" {% if month_filter == 10 %}selected{% endif %}>Octubre</option>
+                            <option value="11" {% if month_filter == 11 %}selected{% endif %}>Noviembre</option>
+                            <option value="12" {% if month_filter == 12 %}selected{% endif %}>Diciembre</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="year">Año:</label>
+                        <select id="year" name="year">
+                            {% for year in available_years %}
+                                <option value="{{ year }}" {% if year_filter == year %}selected{% endif %}>{{ year }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-filter">Filtrar</button>
+                    <a href="{% url 'transactions' %}" class="btn-clear">Limpiar</a>
+                </form>
+            </div>
+
+            <!-- Transactions Content -->
+            <div class="transactions-content">
+                <!-- Income Transactions -->
+                <div class="transactions-section income-section">
+                    <div class="section-header">
+                        <h2 class="income-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2L15.09 8.26L22 9L17 14L18.18 21L12 17.77L5.82 21L7 14L2 9L8.91 8.26L12 2Z" fill="#10B981"/>
+                            </svg>
+                            Ingresos
+                        </h2>
+                        <span class="transaction-count">{{ income_transactions.paginator.count }} transacciones</span>
+                    </div>
+
+                    {% if income_transactions %}
+                        <div class="transactions-grid">
+                            {% for transaction in income_transactions %}
+                                <div class="transaction-card income-card">
+                                    <div class="transaction-header">
+                                        <h3>{{ transaction.category.name|default:"Sin categoría" }}</h3>
+                                        <div class="transaction-actions">
+                                            <button class="edit-btn" onclick="openEditTransactionModal({{ transaction.id }}, '{{ transaction.account.id }}', '{{ transaction.category.id }}', '{{ transaction.amount }}', '{{ transaction.transaction_date|date:'Y-m-d' }}', '{{ transaction.description|escapejs }}')">✏️</button>
+                                            <button class="delete-btn" onclick="openDeleteTransactionModal({{ transaction.id }})">🗑️</button>
+                                        </div>
+                                    </div>
+                                    <div class="transaction-details">
+                                        <div class="transaction-amount income-amount">+€{{ transaction.amount }}</div>
+                                        <div class="transaction-account">{{ transaction.account.name }}</div>
+                                        <div class="transaction-date">{{ transaction.transaction_date|date:"d/m/Y" }}</div>
+                                        {% if transaction.description %}
+                                            <div class="transaction-description">{{ transaction.description }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Pagination for Income -->
+                        {% if income_transactions.has_other_pages %}
+                            <div class="pagination">
+                                {% if income_transactions.has_previous %}
+                                    <a href="?page_income={{ income_transactions.previous_page_number }}&search={{ search_query }}&month={{ month_filter }}&year={{ year_filter }}" class="page-link">« Anterior</a>
+                                {% endif %}
+
+                                <span class="page-info">
+                                    Página {{ income_transactions.number }} de {{ income_transactions.paginator.num_pages }}
+                                </span>
+
+                                {% if income_transactions.has_next %}
+                                    <a href="?page_income={{ income_transactions.next_page_number }}&search={{ search_query }}&month={{ month_filter }}&year={{ year_filter }}" class="page-link">Siguiente »</a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="no-transactions">
+                            <p>No hay ingresos para mostrar con los filtros actuales.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Expense Transactions -->
+                <div class="transactions-section expense-section">
+                    <div class="section-header">
+                        <h2 class="expense-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2L15.09 8.26L22 9L17 14L18.18 21L12 17.77L5.82 21L7 14L2 9L8.91 8.26L12 2Z" fill="#EF4444"/>
+                            </svg>
+                            Gastos
+                        </h2>
+                        <span class="transaction-count">{{ expense_transactions.paginator.count }} transacciones</span>
+                    </div>
+
+                    {% if expense_transactions %}
+                        <div class="transactions-grid">
+                            {% for transaction in expense_transactions %}
+                                <div class="transaction-card expense-card">
+                                    <div class="transaction-header">
+                                        <h3>{{ transaction.category.name|default:"Sin categoría" }}</h3>
+                                        <div class="transaction-actions">
+                                            <button class="edit-btn" onclick="openEditTransactionModal({{ transaction.id }}, '{{ transaction.account.id }}', '{{ transaction.category.id }}', '{{ transaction.amount }}', '{{ transaction.transaction_date|date:'Y-m-d' }}', '{{ transaction.description|escapejs }}')">✏️</button>
+                                            <button class="delete-btn" onclick="openDeleteTransactionModal({{ transaction.id }})">🗑️</button>
+                                        </div>
+                                    </div>
+                                    <div class="transaction-details">
+                                        <div class="transaction-amount expense-amount">-€{{ transaction.amount }}</div>
+                                        <div class="transaction-account">{{ transaction.account.name }}</div>
+                                        <div class="transaction-date">{{ transaction.transaction_date|date:"d/m/Y" }}</div>
+                                        {% if transaction.description %}
+                                            <div class="transaction-description">{{ transaction.description }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Pagination for Expenses -->
+                        {% if expense_transactions.has_other_pages %}
+                            <div class="pagination">
+                                {% if expense_transactions.has_previous %}
+                                    <a href="?page_expense={{ expense_transactions.previous_page_number }}&search={{ search_query }}&month={{ month_filter }}&year={{ year_filter }}" class="page-link">« Anterior</a>
+                                {% endif %}
+
+                                <span class="page-info">
+                                    Página {{ expense_transactions.number }} de {{ expense_transactions.paginator.num_pages }}
+                                </span>
+
+                                {% if expense_transactions.has_next %}
+                                    <a href="?page_expense={{ expense_transactions.next_page_number }}&search={{ search_query }}&month={{ month_filter }}&year={{ year_filter }}" class="page-link">Siguiente »</a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="no-transactions">
+                            <p>No hay gastos para mostrar con los filtros actuales.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+{% endblock %}
+
+{% block modals %}
+    <!-- Add Transaction Modal -->
+    <div id="addTransactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Agregar Transacción</h2>
+                <span class="close" onclick="closeAddTransactionModal()">&times;</span>
+            </div>
+            <form method="POST" action="{% url 'add_transaction' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="account_id">Cuenta:</label>
+                    <select id="account_id" name="account_id" required>
+                        <option value="">Seleccionar cuenta</option>
+                        {% for account in accounts %}
+                            <option value="{{ account.id }}">{{ account.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="category_id">Categoría:</label>
+                    <select id="category_id" name="category_id" required>
+                        <option value="">Seleccionar categoría</option>
+                        <optgroup label="Ingresos">
+                            {% for category in income_categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        <optgroup label="Gastos">
+                            {% for category in expense_categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Cantidad:</label>
+                    <input type="number" id="amount" name="amount" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="transaction_date">Fecha:</label>
+                    <input type="date" id="transaction_date" name="transaction_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Descripción:</label>
+                    <textarea id="description" name="description" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeAddTransactionModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Agregar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Transaction Modal -->
+    <div id="editTransactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Transacción</h2>
+                <span class="close" onclick="closeEditTransactionModal()">&times;</span>
+            </div>
+            <form method="POST" action="{% url 'edit_transaction' %}">
+                {% csrf_token %}
+                <input type="hidden" id="edit_transaction_id" name="transaction_id">
+                <div class="form-group">
+                    <label for="edit_account_id">Cuenta:</label>
+                    <select id="edit_account_id" name="account_id" required>
+                        <option value="">Seleccionar cuenta</option>
+                        {% for account in accounts %}
+                            <option value="{{ account.id }}">{{ account.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit_category_id">Categoría:</label>
+                    <select id="edit_category_id" name="category_id" required>
+                        <option value="">Seleccionar categoría</option>
+                        <optgroup label="Ingresos">
+                            {% for category in income_categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        <optgroup label="Gastos">
+                            {% for category in expense_categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit_amount">Cantidad:</label>
+                    <input type="number" id="edit_amount" name="amount" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit_transaction_date">Fecha:</label>
+                    <input type="date" id="edit_transaction_date" name="transaction_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit_description">Descripción:</label>
+                    <textarea id="edit_description" name="description" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeEditTransactionModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Transaction Modal -->
+    <div id="deleteTransactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Eliminar Transacción</h2>
+                <span class="close" onclick="closeDeleteTransactionModal()">&times;</span>
+            </div>
+            <p>¿Estás seguro de que quieres eliminar esta transacción? Esta acción no se puede deshacer.</p>
+            <form method="POST" action="{% url 'delete_transaction' %}">
+                {% csrf_token %}
+                <input type="hidden" id="delete_transaction_id" name="transaction_id">
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeDeleteTransactionModal()">Cancelar</button>
+                    <button type="submit" class="btn-danger">Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'finanzas/js/transactions.js' %}"></script>
+{% endblock %}

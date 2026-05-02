@@ -1,0 +1,882 @@
+{% extends 'finanzas/base_app.html' %}
+{% load static %}
+
+{% block title %}Importar movimientos - Gestor de Gastos{% endblock %}
+
+{% block extra_head %}
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        .import-container { padding: 0; }
+        .upload-section {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            margin-bottom: var(--space-5);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+        }
+        .transactions-section {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+            display: none;
+        }
+        .transaction-list { margin-top: var(--space-5); }
+        .transaction-item {
+            background: var(--color-gray-50);
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+            margin-bottom: var(--space-3);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+        .btn-delete-transaction {
+            background: var(--color-danger);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: var(--space-2);
+            cursor: pointer;
+            margin-left: var(--space-2);
+            transition: background var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-delete-transaction:hover { background: var(--color-danger-hover); }
+        .btn-delete-transaction svg { width: 16px; height: 16px; }
+        .transaction-item .transaction-date { width: 100px; font-size: 0.875rem; color: var(--text-secondary); }
+        .transaction-item .transaction-description { flex: 1; margin: 0 var(--space-4); font-size: 0.875rem; }
+        .transaction-item .transaction-amount { width: 120px; text-align: right; font-weight: 600; font-size: 0.875rem; }
+        .transaction-controls {
+            width: 100%;
+            margin-top: var(--space-3);
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-3);
+        }
+        .transaction-controls select,
+        .transaction-controls input {
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-family: var(--font-family);
+        }
+        .transaction-controls select:focus,
+        .transaction-controls input:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-50);
+            outline: none;
+        }
+        .income { color: var(--color-success); }
+        .expense { color: var(--color-danger); }
+        .transfer { color: var(--color-primary); }
+        .transaction-item.invalid {
+            border: 2px solid var(--color-danger) !important;
+            background: var(--color-danger-light) !important;
+        }
+        .transaction-item.invalid .transaction-controls select {
+            border-color: var(--color-danger) !important;
+        }
+        .validation-error {
+            color: var(--color-danger);
+            font-size: 0.75rem;
+            margin-top: var(--space-1);
+            font-weight: 500;
+        }
+        .import-container .section-title {
+            margin-bottom: var(--space-5);
+            border-bottom: 1px solid var(--border-color-light);
+            padding-bottom: var(--space-3);
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .transaction-group { margin-bottom: var(--space-8); }
+        #uploadForm {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-4);
+            align-items: flex-end;
+        }
+        .button-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: var(--space-5);
+        }
+        .import-container .form-group {
+            flex: 1;
+            min-width: 180px;
+        }
+        .import-container .form-group label {
+            display: block;
+            margin-bottom: var(--space-2);
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .import-container .form-group select,
+        .import-container .form-group input {
+            width: 100%;
+            padding: var(--space-3) var(--space-4);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-family: var(--font-family);
+            box-sizing: border-box;
+        }
+        .import-container .form-group select:focus,
+        .import-container .form-group input:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-50);
+            outline: none;
+        }
+        .button-icon { margin-right: var(--space-1); }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: var(--space-5) 0;
+        }
+        .spinner {
+            border: 3px solid var(--border-color);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border-left-color: var(--color-primary);
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto var(--space-3);
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+            <header class="header">
+                <h1>Importar Transacciones desde Excel</h1>
+            </header>
+
+            <div class="import-container">
+                <div class="upload-section">
+                    <h2 class="section-title">Subir archivo Excel</h2>
+                    <form id="uploadForm" method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="excelFile">Seleccionar archivo Excel:</label>
+                            <input type="file" id="excelFile" name="excel_file" accept=".xlsx,.xls" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="defaultAccount">Cuenta por defecto:</label>
+                            <select id="defaultAccount" name="account_id" required>
+                                <option value="">Seleccionar cuenta</option>
+                                {% for account in accounts %}
+                                <option value="{{ account.id }}">{{ account.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="button-container">
+                            <button type="submit" class="btn-upload">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="button-icon" viewBox="0 0 16 16">
+                                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                                        <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                                    </svg>
+                                    Importar Registros
+                                </button>
+                        </div>
+                    </form>
+
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Procesando archivo Excel...</p>
+                    </div>
+                </div>
+
+                <div class="transactions-section" id="transactionsSection">
+                    <h2 class="section-title">Transacciones Extraídas</h2>
+
+                    <div class="transaction-group">
+                        <h3>Ingresos</h3>
+                        <div id="incomeTransactions" class="transaction-list">
+                            <!-- Los ingresos se cargarán aquí dinámicamente -->
+                        </div>
+                    </div>
+
+                    <div class="transaction-group">
+                        <h3>Gastos</h3>
+                        <div id="expenseTransactions" class="transaction-list">
+                            <!-- Los gastos se cargarán aquí dinámicamente -->
+                        </div>
+                    </div>
+
+                    <div class="transaction-group">
+                        <h3>Transferencias</h3>
+                        <div id="transferTransactions" class="transaction-list">
+                            <!-- Las transferencias se cargarán aquí dinámicamente -->
+                        </div>
+                    </div>
+
+                    <div class="button-container">
+                        <button id="saveAllBtn" class="btn-save-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="button-icon" viewBox="0 0 16 16">
+                                <path d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v7.293l2.646-2.647a.5.5 0 0 1 .708.708l-3.5 3.5a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L7.5 9.293V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h2.5a.5.5 0 0 1 0 1H2z"/>
+                            </svg>
+                            Guardar todas las transacciones
+                        </button>
+                    </div>
+                </div>
+            </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        $(document).ready(function () {
+            // Variables globales
+            let extractedTransactions = [];
+            let categories = [];
+            let accounts = [];
+
+            // Cargar categorías y cuentas al inicio
+            $.ajax({
+                url: '{% url "get_categories" %}',
+                type: 'GET',
+                success: function (data) {
+                    categories = data.categories;
+                }
+            });
+
+            $.ajax({
+                url: '{% url "get_accounts" %}',
+                type: 'GET',
+                success: function (data) {
+                    accounts = data.accounts;
+                }
+            });
+
+            // Manejar el envío del formulario
+            $('#uploadForm').on('submit', function (e) {
+                e.preventDefault();
+                console.log('Formulario enviado');
+
+                // Verificar que hay un archivo seleccionado
+                const fileInput = $('#excelFile')[0];
+                if (!fileInput.files.length) {
+                    alert('Por favor selecciona un archivo Excel');
+                    return;
+                }
+                console.log('Archivo seleccionado:', fileInput.files[0].name);
+
+                // Mostrar spinner de carga
+                $('.loading').show();
+
+                // Crear FormData para enviar el archivo
+                const formData = new FormData(this);
+
+                // Enviar solicitud AJAX
+                console.log('Enviando AJAX a:', '{% url "process_excel" %}');
+                $.ajax({
+                    url: '{% url "process_excel" %}',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    success: function (response) {
+                        console.log('✓ Archivo procesado exitosamente');
+
+                        if (response.success) {
+                            // Guardar transacciones extraídas (combinar ingresos, gastos y transferencias)
+                            extractedTransactions = [...(response.incomes || []), ...(response.expenses || []), ...(response.transfers || [])];
+
+                            console.log(`✓ ${extractedTransactions.length} transacciones extraídas`);
+                            console.log(`✓ ${categories.length} categorías disponibles`);
+
+                            // Mostrar transacciones
+                            displayTransactions(response);
+
+                            // Mostrar sección de transacciones
+                            $('#transactionsSection').show();
+
+                            // Ocultar spinner
+                            $('.loading').hide();
+                        } else {
+                            alert('Error: ' + response.message);
+                            $('.loading').hide();
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        alert('Error al procesar el archivo: ' + error);
+                        $('.loading').hide();
+                    }
+                });
+            });
+
+            // Función para mostrar las transacciones extraídas
+            function displayTransactions(response) {
+                // Limpiar contenedores
+                $('#incomeTransactions').empty();
+                $('#expenseTransactions').empty();
+                $('#transferTransactions').empty();
+
+                // Obtener ingresos, gastos y transferencias de la respuesta
+                const incomes = response.incomes || [];
+                const expenses = response.expenses || [];
+                const transfers = response.transfers || [];
+
+                let globalIndex = 0; // Índice global para extractedTransactions
+
+                // Mostrar ingresos
+                if (incomes.length === 0) {
+                    $('#incomeTransactions').append('<p>No se encontraron ingresos</p>');
+                } else {
+                    incomes.forEach((transaction, index) => {
+                        appendTransactionItem(transaction, globalIndex, 'income');
+                        globalIndex++;
+                    });
+                }
+
+                // Mostrar gastos
+                if (expenses.length === 0) {
+                    $('#expenseTransactions').append('<p>No se encontraron gastos</p>');
+                } else {
+                    expenses.forEach((transaction, index) => {
+                        appendTransactionItem(transaction, globalIndex, 'expense');
+                        globalIndex++;
+                    });
+                }
+
+                // Mostrar transferencias
+                if (transfers.length === 0) {
+                    $('#transferTransactions').append('<p>No se encontraron transferencias</p>');
+                } else {
+                    transfers.forEach((transaction, index) => {
+                        appendTransactionItem(transaction, globalIndex, 'transfer');
+                        globalIndex++;
+                    });
+                }
+
+                // Actualizar contadores iniciales
+                updateTransactionCounts();
+
+                // Validar transferencias automáticamente después de que se creen todos los elementos
+                setTimeout(() => {
+                    // Asegurar que todas las transferencias tengan cuentas asignadas
+                    extractedTransactions.forEach((transaction, index) => {
+                        if (transaction.type === 'transfer' && !transaction.deleted) {
+                            // Si no tiene cuenta origen, asignar la cuenta por defecto
+                            if (!transaction.from_account_id) {
+                                transaction.from_account_id = $('#defaultAccount').val();
+                            }
+                            // Si no tiene cuenta destino, asignar una diferente a la origen
+                            if (!transaction.to_account_id) {
+                                const fromAccountId = transaction.from_account_id;
+                                const availableAccounts = accounts.filter(account => account.id.toString() !== fromAccountId);
+                                if (availableAccounts.length > 0) {
+                                    transaction.to_account_id = availableAccounts[0].id.toString();
+                                }
+                            }
+
+                            // Sincronizar los selectores con los valores asignados
+                            const transactionItem = $('.transaction-item[data-index="' + index + '"]');
+                            const fromSelect = transactionItem.find('.from-account-select');
+                            const toSelect = transactionItem.find('.to-account-select');
+
+                            if (fromSelect.length > 0) {
+                                fromSelect.val(transaction.from_account_id);
+                            }
+                            if (toSelect.length > 0) {
+                                toSelect.val(transaction.to_account_id);
+                            }
+                        }
+                    });
+                    validateAllTransfers();
+                }, 500);
+            }
+
+            // Función para agregar un elemento de transacción al DOM
+            function appendTransactionItem(transaction, index, type) {
+                const containerId = type === 'income' ? '#incomeTransactions' :
+                                    type === 'expense' ? '#expenseTransactions' : '#transferTransactions';
+
+                // Crear elemento de transacción
+                const transactionItem = $('<div class="transaction-item">');
+                transactionItem.attr('data-index', index); // Agregar índice como atributo
+
+                // Fecha
+                const dateElem = $('<div class="transaction-date">').text(formatDate(transaction.date));
+
+                // Descripción
+                const descElem = $('<div class="transaction-description">').text(transaction.description);
+
+                // Monto
+                const amountClass = type === 'income' ? 'income' :
+                                    type === 'expense' ? 'expense' : 'transfer';
+                const amountElem = $('<div class="transaction-amount ' + amountClass + '">').text(
+                    formatCurrency(transaction.amount)
+                );
+
+                // Controles (selección de categoría y cuenta)
+                const controlsElem = $('<div class="transaction-controls">');
+
+                // Campo de descripción editable
+                const descInput = $('<input type="text" placeholder="Descripción" value="' + transaction.description + '">');
+                descInput.on('change', function() {
+                    extractedTransactions[index].description = $(this).val();
+                });
+
+                // Botón de eliminar
+                const deleteBtn = $('<button class="btn-delete-transaction" type="button">').html(
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">' +
+                    '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
+                    '<path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>' +
+                    '</svg>'
+                );
+
+                // Manejar eliminación
+                deleteBtn.on('click', function() {
+                    if (confirm('¿Estás seguro de que quieres eliminar esta transacción?')) {
+                        // Remover del DOM
+                        transactionItem.remove();
+
+                        // Marcar como eliminada en el array (no la removemos para mantener los índices)
+                        extractedTransactions[index].deleted = true;
+
+                        // Actualizar contadores
+                        updateTransactionCounts();
+                    }
+                });
+
+                // Agregar elementos específicos según el tipo de transacción
+                if (type === 'transfer') {
+                    // Para transferencias: cuenta origen y cuenta destino
+                    const fromAccountSelect = createFromAccountSelect(index);
+                    const toAccountSelect = createToAccountSelect(index);
+
+                    controlsElem.append(fromAccountSelect);
+                    controlsElem.append(toAccountSelect);
+                } else {
+                    // Para ingresos y gastos: categoría y cuenta
+                    const categorySelect = createCategorySelect(type, index);
+                    const accountSelect = createAccountSelect(index);
+
+                    controlsElem.append(categorySelect);
+                    controlsElem.append(accountSelect);
+                }
+
+                controlsElem.append(descInput);
+                controlsElem.append(deleteBtn);
+
+                // Agregar todos los elementos al item de transacción
+                transactionItem.append(dateElem);
+                transactionItem.append(descElem);
+                transactionItem.append(amountElem);
+                transactionItem.append(controlsElem);
+
+                // Agregar al contenedor
+                $(containerId).append(transactionItem);
+            }
+
+            // Crear selector de categorías
+            function createCategorySelect(type, index) {
+                const select = $('<select class="category-select">');
+                select.append('<option value="">Seleccionar categoría</option>');
+
+                // Mapear tipo de transacción a tipo de categoría
+                let categoryType = type;
+                if (type === 'transfer') {
+                    categoryType = 'transaccion'; // Las transferencias usan categorías de tipo 'transaccion'
+                } else if (type === 'expense') {
+                    categoryType = 'expense'; // Los gastos usan categorías de tipo 'expense'
+                } else if (type === 'income') {
+                    categoryType = 'income'; // Los ingresos usan categorías de tipo 'income'
+                }
+
+                // Filtrar categorías por tipo (incluir 'both' para todos los tipos, pero excluir 'Bizums' para gastos e ingresos normales)
+                const filteredCategories = categories.filter(cat => {
+                    // Incluir categorías del tipo específico
+                    if (cat.type === categoryType) return true;
+
+                    return false;
+                });
+
+                // Obtener la categoría preseleccionada de la transacción
+                const preselectedCategoryId = extractedTransactions[index].category_id;
+                // Agregar opciones
+                let foundMatch = false;
+                filteredCategories.forEach(category => {
+                    const isSelected = preselectedCategoryId && category.id.toString() === preselectedCategoryId.toString();
+                    const selected = isSelected ? 'selected' : '';
+
+                    if (isSelected) {
+                        foundMatch = true;
+                        console.log(`✓ Preseleccionada: ${category.name} para "${extractedTransactions[index].description.substring(0, 50)}..."`);
+                    }
+
+                    select.append('<option value="' + category.id + '" ' + selected + '>' + category.name + '</option>');
+                });
+
+                if (preselectedCategoryId && !foundMatch) {
+                    console.log(`⚠️ Categoría ID ${preselectedCategoryId} no encontrada en tipo ${categoryType}`);
+                    // Buscar la categoría en todas las categorías para debug
+                    const allCategoryMatch = categories.find(c => c.id.toString() === preselectedCategoryId.toString());
+                    if (allCategoryMatch) {
+                        console.log(`⚠️ La categoría existe pero es de tipo: ${allCategoryMatch.type}, esperado: ${categoryType}`);
+                    }
+                }
+
+                // Manejar cambios
+                select.on('change', function() {
+                    extractedTransactions[index].category_id = $(this).val();
+                });
+
+                return select;
+            }
+
+            // Crear selector de cuenta origen para transferencias
+            function createFromAccountSelect(index) {
+                const select = $('<select class="from-account-select">');
+                select.append('<option value="">Cuenta Origen</option>');
+
+                // Obtener la cuenta seleccionada por defecto
+                const defaultAccountId = $('#defaultAccount').val();
+
+                // Establecer cuenta por defecto ANTES de configurar el event handler
+                extractedTransactions[index].from_account_id = defaultAccountId;
+
+                // Agregar opciones
+                accounts.forEach(account => {
+                    const selected = account.id.toString() === defaultAccountId ? 'selected' : '';
+                    select.append('<option value="' + account.id + '" ' + selected + '>' + account.name + '</option>');
+                });
+
+                // Manejar cambios
+                select.on('change', function() {
+                    extractedTransactions[index].from_account_id = $(this).val();
+                    validateTransferTransaction(index);
+                });
+
+                return select;
+            }
+
+            // Crear selector de cuenta destino para transferencias
+            function createToAccountSelect(index) {
+                const select = $('<select class="to-account-select">');
+                select.append('<option value="">Cuenta Destino</option>');
+
+                // Obtener la cuenta origen para evitar seleccionar la misma
+                const fromAccountId = extractedTransactions[index].from_account_id;
+
+                // Encontrar una cuenta diferente a la cuenta origen como destino por defecto
+                let defaultToAccountId = '';
+                const availableAccounts = accounts.filter(account => account.id.toString() !== fromAccountId);
+                if (availableAccounts.length > 0) {
+                    defaultToAccountId = availableAccounts[0].id.toString();
+                }
+
+                // Establecer cuenta destino por defecto ANTES de configurar el event handler
+                extractedTransactions[index].to_account_id = defaultToAccountId;
+
+                // Agregar opciones
+                accounts.forEach(account => {
+                    const selected = account.id.toString() === defaultToAccountId ? 'selected' : '';
+                    select.append('<option value="' + account.id + '" ' + selected + '>' + account.name + '</option>');
+                });
+
+                // Manejar cambios
+                select.on('change', function() {
+                    extractedTransactions[index].to_account_id = $(this).val();
+                    validateTransferTransaction(index);
+                });
+
+                // Validar inmediatamente después de crear el selector
+                setTimeout(() => validateTransferTransaction(index), 100);
+
+                return select;
+            }
+
+            // Crear selector de cuentas
+            function createAccountSelect(index) {
+                const select = $('<select class="account-select">');
+
+                // Obtener la cuenta seleccionada por defecto
+                const defaultAccountId = $('#defaultAccount').val();
+
+                // Establecer cuenta por defecto ANTES de configurar el event handler
+                extractedTransactions[index].account_id = defaultAccountId;
+
+                // Agregar opciones
+                accounts.forEach(account => {
+                    const selected = account.id.toString() === defaultAccountId ? 'selected' : '';
+                    select.append('<option value="' + account.id + '" ' + selected + '>' + account.name + '</option>');
+                });
+
+                // Manejar cambios
+                select.on('change', function() {
+                    extractedTransactions[index].account_id = $(this).val();
+                });
+
+                return select;
+            }
+
+            // Función para validar transferencias
+            function validateTransferTransaction(index) {
+                const transaction = extractedTransactions[index];
+                if (!transaction || transaction.type !== 'transfer' || transaction.deleted) {
+                    return;
+                }
+
+                console.log(`🔍 VALIDANDO TRANSFERENCIA [${index}]:`, {
+                    description: transaction.description,
+                    from_account_id: transaction.from_account_id,
+                    to_account_id: transaction.to_account_id,
+                    amount: transaction.amount
+                });
+
+                const transactionItem = $('.transaction-item[data-index="' + index + '"]');
+                const fromAccountId = transaction.from_account_id;
+                const toAccountId = transaction.to_account_id;
+
+                // Remover validaciones anteriores
+                transactionItem.removeClass('invalid');
+                transactionItem.find('.validation-error').remove();
+
+                let isValid = true;
+                let errorMessages = [];
+
+                // Validar cuenta origen
+                if (!fromAccountId || fromAccountId === '') {
+                    isValid = false;
+                    errorMessages.push('Falta cuenta origen');
+                    console.log(`❌ TRANSFERENCIA [${index}] - FALTA CUENTA ORIGEN:`, transaction.description);
+                }
+
+                // Validar cuenta destino
+                if (!toAccountId || toAccountId === '') {
+                    isValid = false;
+                    errorMessages.push('Falta cuenta destino');
+                    console.log(`❌ TRANSFERENCIA [${index}] - FALTA CUENTA DESTINO:`, transaction.description);
+                }
+
+                // Validar que no sean la misma cuenta
+                if (fromAccountId && toAccountId && fromAccountId === toAccountId) {
+                    isValid = false;
+                    errorMessages.push('Cuenta origen y destino no pueden ser iguales');
+                    console.log(`❌ TRANSFERENCIA [${index}] - MISMA CUENTA ORIGEN Y DESTINO:`, transaction.description);
+                }
+
+                if (isValid) {
+                    console.log(`✅ TRANSFERENCIA [${index}] - VÁLIDA:`, transaction.description);
+                } else {
+                    console.log(`🚨 TRANSFERENCIA [${index}] - INVÁLIDA:`, {
+                        description: transaction.description,
+                        errors: errorMessages,
+                        from_account_id: fromAccountId,
+                        to_account_id: toAccountId
+                    });
+                }
+
+                // Aplicar estilos de error si es necesario
+                if (!isValid) {
+                    transactionItem.addClass('invalid');
+
+                    // Agregar mensaje de error
+                    if (errorMessages.length > 0) {
+                        const errorDiv = $('<div class="validation-error">').text(errorMessages.join(', '));
+                        transactionItem.find('.transaction-controls').append(errorDiv);
+                    }
+                }
+
+                return isValid;
+            }
+
+            // Función para validar todas las transferencias
+            function validateAllTransfers() {
+                console.log('🔄 INICIANDO VALIDACIÓN DE TODAS LAS TRANSFERENCIAS');
+                let transferCount = 0;
+                let validCount = 0;
+                let invalidCount = 0;
+
+                extractedTransactions.forEach((transaction, index) => {
+                    if (transaction.type === 'transfer' && !transaction.deleted) {
+                        transferCount++;
+                        const wasValid = validateTransferTransaction(index);
+                        if (wasValid) {
+                            validCount++;
+                        } else {
+                            invalidCount++;
+                        }
+                    }
+                });
+
+                console.log(`📊 RESUMEN VALIDACIÓN: ${transferCount} transferencias total, ${validCount} válidas, ${invalidCount} inválidas`);
+            }
+
+            // Función para actualizar contadores de transacciones
+            function updateTransactionCounts() {
+                const activeTransactions = extractedTransactions.filter(t => !t.deleted);
+                const incomes = activeTransactions.filter(t => t.type === 'income');
+                const expenses = activeTransactions.filter(t => t.type === 'expense');
+                const transfers = activeTransactions.filter(t => t.type === 'transfer');
+
+                // Actualizar títulos con contadores
+                $('.transaction-group h3').each(function() {
+                    const text = $(this).text();
+                    if (text.includes('Ingresos')) {
+                        $(this).text(`Ingresos (${incomes.length})`);
+                    } else if (text.includes('Gastos')) {
+                        $(this).text(`Gastos (${expenses.length})`);
+                    } else if (text.includes('Transferencias')) {
+                        $(this).text(`Transferencias (${transfers.length})`);
+                    }
+                });
+            }
+
+            // Manejar guardado de todas las transacciones
+            $('#saveAllBtn').on('click', function() {
+                // Filtrar transacciones no eliminadas
+                const activeTransactions = extractedTransactions.filter(t => !t.deleted);
+
+                console.log('🔍 DEPURACIÓN - TRANSACCIONES ANTES DEL FILTRO:');
+                extractedTransactions.forEach((t, i) => {
+                    console.log(`Transacción ${i}: deleted=${t.deleted}, type=${t.type}, description=${t.description}`);
+                });
+
+                console.log('🔍 DEPURACIÓN - TRANSACCIONES DESPUÉS DEL FILTRO:');
+                activeTransactions.forEach((t, i) => {
+                    console.log(`Transacción activa ${i}: type=${t.type}, description=${t.description}`);
+                });
+
+                if (activeTransactions.length === 0) {
+                    alert('No hay transacciones para guardar.');
+                    return;
+                }
+
+                // Separar transacciones normales de transferencias entre cuentas
+                const normalTransactions = activeTransactions.filter(t => t.type !== 'transfer');
+                const accountTransfers = activeTransactions.filter(t => t.type === 'transfer');
+
+                // Validar transacciones
+                console.log('🔍 VALIDANDO TRANSACCIONES ANTES DE GUARDAR:');
+                console.log('📋 Transacciones normales:', normalTransactions.length);
+                console.log('📋 Transferencias entre cuentas:', accountTransfers.length);
+
+                const invalidNormalTransactions = normalTransactions.filter(t => {
+                    // Para ingresos y gastos: validar categoría
+                    const isInvalid = !t.category_id;
+                    if (isInvalid) {
+                        console.log(`❌ TRANSACCIÓN SIN CATEGORÍA:`, {
+                            type: t.type,
+                            description: t.description,
+                            category_id: t.category_id
+                        });
+                    }
+                    return isInvalid;
+                });
+
+                const invalidTransfers = accountTransfers.filter(t => {
+                    // Para transferencias: validar cuentas origen y destino
+                    const isInvalid = !t.from_account_id || !t.to_account_id;
+                    if (isInvalid) {
+                        console.log(`❌ TRANSFERENCIA INVÁLIDA AL GUARDAR:`, {
+                            description: t.description,
+                            from_account_id: t.from_account_id,
+                            to_account_id: t.to_account_id
+                        });
+                    }
+                    return isInvalid;
+                });
+
+                console.log(`📊 TRANSACCIONES NORMALES INVÁLIDAS: ${invalidNormalTransactions.length}`);
+                console.log(`📊 TRANSFERENCIAS INVÁLIDAS: ${invalidTransfers.length}`);
+
+                if (invalidNormalTransactions.length > 0 || invalidTransfers.length > 0) {
+                    let message = 'Por favor, completa los siguientes campos:';
+                    if (invalidTransfers.length > 0) {
+                        message += `\n- ${invalidTransfers.length} transferencia(s) necesitan cuenta origen y destino`;
+                    }
+                    if (invalidNormalTransactions.length > 0) {
+                        message += `\n- ${invalidNormalTransactions.length} transacción(es) necesitan categoría`;
+                    }
+
+                    alert(message);
+                    return;
+                }
+
+                // Mostrar spinner
+                $('.loading').show();
+
+                // Preparar datos para enviar por separado
+                const data = {
+                    account_id: $('#defaultAccount').val()
+                };
+
+                // Agregar transacciones normales si las hay
+                if (normalTransactions.length > 0) {
+                    data.transactions = JSON.stringify(normalTransactions);
+                }
+
+                // Agregar transferencias entre cuentas si las hay
+                if (accountTransfers.length > 0) {
+                    data.transfers = JSON.stringify(accountTransfers);
+                }
+
+                console.log('📤 ENVIANDO DATOS:', {
+                    normalTransactions: normalTransactions.length,
+                    accountTransfers: accountTransfers.length,
+                    data: data
+                });
+
+                // Enviar solicitud
+                $.ajax({
+                    url: '{% url "save_imported_transactions" %}',
+                    type: 'POST',
+                    data: data,
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            alert('Transacciones guardadas correctamente.');
+                            // Redirigir a la página de transacciones
+                            window.location.href = '{% url "transactions" %}';
+                        } else {
+                            alert('Error: ' + response.message);
+                            $('.loading').hide();
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        alert('Error al guardar las transacciones: ' + error);
+                        $('.loading').hide();
+                    }
+                });
+            });
+
+            // Función para formatear fechas
+            function formatDate(dateStr) {
+                const date = new Date(dateStr);
+                return date.toLocaleDateString('es-ES');
+            }
+
+            // Función para formatear moneda
+            function formatCurrency(amount) {
+                return new Intl.NumberFormat('es-ES', {
+                    style: 'currency',
+                    currency: 'EUR'
+                }).format(amount);
+            }
+        });
+    </script>
+{% endblock %}
